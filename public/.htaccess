@@ -1,0 +1,22 @@
+# TIMEPULSE - Apache configuration (works in sub-directory installs)
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Serve existing files/directories directly (assets).
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Block sensitive paths as a defense-in-depth measure.
+    RewriteRule ^(config|app|database|resources|routes|storage|bin|tests|vendor/(/.*)?composer\.(json|lock)) - [F,L]
+
+    # Front controller.
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Do not expose dotfiles.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

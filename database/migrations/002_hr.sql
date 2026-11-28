@@ -1,0 +1,160 @@
+-- ============================================================
+-- TIMEPULSE migration 002: HR - employees, departments, positions
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS departments (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    organization_id BIGINT UNSIGNED NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    code VARCHAR(50) NULL,
+    description VARCHAR(255) NULL,
+    parent_department_id BIGINT UNSIGNED NULL,
+    status ENUM('active','archived') NOT NULL DEFAULT 'active',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at DATETIME NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_departments_org_name (organization_id, name),
+    KEY idx_departments_org_status (organization_id, status),
+    CONSTRAINT fk_departments_org FOREIGN KEY (organization_id) REFERENCES organizations (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS positions (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    organization_id BIGINT UNSIGNED NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    code VARCHAR(50) NULL,
+    level TINYINT UNSIGNED NULL,
+    status ENUM('active','archived') NOT NULL DEFAULT 'active',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at DATETIME NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_positions_org_name (organization_id, name),
+    KEY idx_positions_org (organization_id, status),
+    CONSTRAINT fk_positions_org FOREIGN KEY (organization_id) REFERENCES organizations (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS employees (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    organization_id BIGINT UNSIGNED NOT NULL,
+    employee_number VARCHAR(50) NOT NULL,
+    first_name VARCHAR(100) NOT NULL,
+    middle_name VARCHAR(100) NULL,
+    last_name VARCHAR(100) NOT NULL,
+    suffix VARCHAR(20) NULL,
+    email VARCHAR(190) NULL,
+    contact_number VARCHAR(50) NULL,
+    address VARCHAR(255) NULL,
+    date_of_birth DATE NULL,
+    emergency_contact_name VARCHAR(150) NULL,
+    emergency_contact_number VARCHAR(50) NULL,
+    photo_path VARCHAR(255) NULL,
+    user_id BIGINT UNSIGNED NULL,
+    status ENUM('active','archived') NOT NULL DEFAULT 'active',
+    created_by BIGINT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at DATETIME NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_employees_org_number (organization_id, employee_number),
+    UNIQUE KEY uq_employees_org_user (organization_id, user_id),
+    KEY idx_employees_org_status (organization_id, status),
+    KEY idx_employees_user (user_id),
+    KEY idx_employees_lastname (organization_id, last_name, first_name),
+    CONSTRAINT fk_employees_org FOREIGN KEY (organization_id) REFERENCES organizations (id) ON DELETE CASCADE,
+    CONSTRAINT fk_employees_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS employment_records (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    organization_id BIGINT UNSIGNED NOT NULL,
+    employee_id BIGINT UNSIGNED NOT NULL,
+    department_id BIGINT UNSIGNED NULL,
+    position_id BIGINT UNSIGNED NULL,
+    location_id BIGINT UNSIGNED NULL,
+    employment_type ENUM('full_time','part_time','contract','probationary','casual','project_based','seasonal') NOT NULL DEFAULT 'full_time',
+    employment_status ENUM('active','suspended','ended') NOT NULL DEFAULT 'active',
+    start_date DATE NOT NULL,
+    end_date DATE NULL,
+    end_reason VARCHAR(255) NULL,
+    supervisor_employee_id BIGINT UNSIGNED NULL,
+    is_current TINYINT(1) NOT NULL DEFAULT 1,
+    remarks VARCHAR(255) NULL,
+    created_by BIGINT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_er_org_employee (organization_id, employee_id),
+    KEY idx_er_current (employee_id, is_current),
+    CONSTRAINT fk_er_org FOREIGN KEY (organization_id) REFERENCES organizations (id) ON DELETE CASCADE,
+    CONSTRAINT fk_er_employee FOREIGN KEY (employee_id) REFERENCES employees (id) ON DELETE CASCADE,
+    CONSTRAINT fk_er_department FOREIGN KEY (department_id) REFERENCES departments (id) ON DELETE SET NULL,
+    CONSTRAINT fk_er_position FOREIGN KEY (position_id) REFERENCES positions (id) ON DELETE SET NULL,
+    CONSTRAINT fk_er_location FOREIGN KEY (location_id) REFERENCES organization_locations (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS employee_documents (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    organization_id BIGINT UNSIGNED NOT NULL,
+    employee_id BIGINT UNSIGNED NOT NULL,
+    document_type VARCHAR(60) NOT NULL,
+    title VARCHAR(190) NULL,
+    file_path VARCHAR(255) NOT NULL,
+    original_name VARCHAR(190) NOT NULL,
+    mime_type VARCHAR(120) NULL,
+    file_size INT UNSIGNED NOT NULL DEFAULT 0,
+    uploaded_by BIGINT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_ed_org_employee (organization_id, employee_id),
+    CONSTRAINT fk_ed_org FOREIGN KEY (organization_id) REFERENCES organizations (id) ON DELETE CASCADE,
+    CONSTRAINT fk_ed_employee FOREIGN KEY (employee_id) REFERENCES employees (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS compensation_profiles (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    organization_id BIGINT UNSIGNED NOT NULL,
+    employee_id BIGINT UNSIGNED NOT NULL,
+    salary_type ENUM('monthly','daily','hourly') NOT NULL DEFAULT 'monthly',
+    monthly_rate DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    daily_rate DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    hourly_rate DECIMAL(12,4) NOT NULL DEFAULT 0.0000,
+    daily_hours DECIMAL(5,2) NOT NULL DEFAULT 8.00,
+    is_taxable TINYINT(1) NOT NULL DEFAULT 1,
+    minimum_wage_exempt TINYINT(1) NOT NULL DEFAULT 0,
+    effective_from DATE NOT NULL,
+    effective_to DATE NULL,
+    is_current TINYINT(1) NOT NULL DEFAULT 1,
+    notes VARCHAR(255) NULL,
+    created_by BIGINT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_cp_org_employee (organization_id, employee_id),
+    KEY idx_cp_current (employee_id, is_current, effective_from),
+    CONSTRAINT fk_cp_org FOREIGN KEY (organization_id) REFERENCES organizations (id) ON DELETE CASCADE,
+    CONSTRAINT fk_cp_employee FOREIGN KEY (employee_id) REFERENCES employees (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS compensation_components (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    organization_id BIGINT UNSIGNED NOT NULL,
+    employee_id BIGINT UNSIGNED NOT NULL,
+    component_type ENUM('allowance','bonus','recurring_deduction','other_earning') NOT NULL DEFAULT 'allowance',
+    name VARCHAR(150) NOT NULL,
+    code VARCHAR(50) NULL,
+    amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    frequency ENUM('per_payroll','monthly','per_period') NOT NULL DEFAULT 'per_payroll',
+    is_taxable TINYINT(1) NOT NULL DEFAULT 0,
+    effective_from DATE NOT NULL,
+    effective_to DATE NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    notes VARCHAR(255) NULL,
+    created_by BIGINT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_cc_org_employee (organization_id, employee_id, is_active),
+    CONSTRAINT fk_cc_org FOREIGN KEY (organization_id) REFERENCES organizations (id) ON DELETE CASCADE,
+    CONSTRAINT fk_cc_employee FOREIGN KEY (employee_id) REFERENCES employees (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
