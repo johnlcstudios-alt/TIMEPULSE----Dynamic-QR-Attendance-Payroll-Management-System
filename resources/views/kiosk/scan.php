@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($kiosk['name']) ?> · TIMEPULSE Kiosk</title>
-<link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>?v=1">
+<link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>?v=2">
 </head>
 <body>
 <div class="kiosk-shell">
@@ -38,20 +38,20 @@
 
     <div class="kiosk-result-panel">
       <div class="flex" style="gap:8px">
-        <button type="button" class="btn btn-lg kiosk-intent active" data-intent="" style="flex:1">Auto</button>
-        <button type="button" class="btn btn-lg kiosk-intent" data-intent="TIME_IN" style="flex:1; background:#16a34a; color:#fff">Time In</button>
-        <button type="button" class="btn btn-lg kiosk-intent" data-intent="BREAK_OUT" style="flex:1; background:#d97706; color:#fff">Break</button>
-        <button type="button" class="btn btn-lg kiosk-intent" data-intent="BREAK_IN" style="flex:1; background:#2563eb; color:#fff">Back</button>
-        <button type="button" class="btn btn-lg kiosk-intent" data-intent="TIME_OUT" style="flex:1; background:#4f46e5; color:#fff">Time Out</button>
+        <button type="button" class="btn btn-lg kiosk-intent active" data-intent="" style="flex:1">✨ Auto</button>
+        <button type="button" class="btn btn-lg kiosk-intent" data-intent="TIME_IN" style="flex:1; background:linear-gradient(135deg,#10b981,#059669); color:#fff">🟢 Time In</button>
+        <button type="button" class="btn btn-lg kiosk-intent" data-intent="BREAK_OUT" style="flex:1; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff">☕ Break</button>
+        <button type="button" class="btn btn-lg kiosk-intent" data-intent="BREAK_IN" style="flex:1; background:linear-gradient(135deg,#3b82f6,#2563eb); color:#fff">🔵 Back</button>
+        <button type="button" class="btn btn-lg kiosk-intent" data-intent="TIME_OUT" style="flex:1; background:linear-gradient(135deg,#a855f7,#7c3aed); color:#fff">👋 Time Out</button>
       </div>
       <div class="kiosk-scan-result" id="scanResult">
         <div>
           <div class="big-icon">🔳</div>
-          <h2>Ready to scan</h2>
+          <h2>Ready to scan!</h2>
           <p class="sub">Hold your personal QR code steady in front of the camera.</p>
         </div>
       </div>
-      <div class="text-center" style="text-align:center; color:#64748b; font-size:13px">
+      <div class="text-center" style="text-align:center; color:var(--tp-purple-300); font-size:13px">
         <strong>Auto</strong> records the next expected event in sequence. Tap a specific button first when you need a different action (e.g. Time Out instead of a break).
         Each scan consumes one QR code — generate a fresh one from your employee portal.
       </div>
@@ -61,6 +61,6 @@
 
 <script>window.TP = { baseUrl: <?= json_encode(base_url()) ?>, csrfToken: <?= json_encode(csrf_token()) ?>, timezone: <?= json_encode($tz) ?>, kioskName: <?= json_encode($kiosk['name']) ?> };</script>
 <script src="<?= e(asset('js/vendor/html5-qrcode.min.js')) ?>"></script>
-<script src="<?= e(asset('js/kiosk.js')) ?>?v=1"></script>
+<script src="<?= e(asset('js/kiosk.js')) ?>?v=2"></script>
 </body>
 </html>

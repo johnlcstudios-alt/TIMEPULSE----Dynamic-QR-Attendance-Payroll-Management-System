@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiosk Sign-in · TIMEPULSE</title>
-<link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>?v=1">
+<link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>?v=2">
 </head>
 <body>
 <div class="auth-shell">
@@ -14,6 +14,7 @@
       <h1>Attendance Kiosk</h1>
       <p>Sign in with the device credentials registered by your organization.</p>
     </div>
+
     <div class="auth-body">
       <?php $flashes = \App\Core\Session::flush(); ?>
       <?php if (!empty($flashes['error'])): ?><div class="alert alert-error"><?= e($flashes['error']) ?></div><?php endif; ?>
