@@ -65,14 +65,47 @@ if errorlevel 1 (
 )
 
 echo.
-echo ================================================
+echo ========================================================================
 echo   TIMEPULSE is now running!
-echo ================================================
+echo ========================================================================
 echo.
-echo   Application: http://localhost:8080/login
-echo   Kiosk:       http://localhost:8080/kiosk/login
+echo   OPEN IN YOUR BROWSER:
+echo   -----------------------
+echo   Main application:  http://localhost:8080/login
+echo   Attendance kiosk:  http://localhost:8080/kiosk/login
 echo.
-echo  Leave this window open to keep the server running.
-echo  Close this window to stop the server.
+echo   HOW TO LOG IN:
+echo   --------------
+echo   Try any of these demo accounts:
+echo   ------------------------------------------------------------
+echo   Platform admin: admin@timepulse.local    / Admin@12345
+echo   Org A owner:    owner@northgate.test     / Owner@12345
+echo   Org A HR:       hr@northgate.test        / Hr@12345
+echo   Org A payroll:  payroll@northgate.test   / Payroll@12345
+echo   Org A supervisor: supervisor@northgate.test / Supervisor@12345
+echo   Org A employee: juan.delacruz@northgate.test / Employee@12345
+echo   Org B owner:    owner@brewhaven.test     / Owner@54321
+echo   Org B HR:       hr@brewhaven.test        / BrewHr@12345
+echo   Org B payroll:  payroll@brewhaven.test   / BrewPay@12345
+echo   Org B employee: sofia.reyes@brewhaven.test / BrewEmp@12345
+echo   ------------------------------------------------------------
+echo.
+echo   KIOSK DEVICE LOGIN (run kiosk in a separate browser window):
+echo   ------------------------------------------------------------
+echo   Device ID: northgate-main-lobby    Secret: Kiosk@North1   (Org A)
+echo   Device ID: northgate-wh-gate       Secret: Kiosk@North2   (Org A)
+echo   Device ID: brewhaven-front         Secret: Kiosk@Brew1    (Org B)
+echo ------------------------------------------------------------
+echo.
+echo   QUICK START:
+echo   1. Register your organization at http://localhost:8080/register-organization
+echo   2. Approve it as Platform Admin at http://localhost:8080/platform/pending-registrations
+echo   3. Log in as org owner and add employees, schedules, kiosks
+echo   4. Employees generate QR codes; kiosks scan them to record attendance
+echo   5. Process payroll under Organization > Payroll Periods
+echo.
+echo   Leave this window open to keep the server running.
+echo   Close this window to stop the server.
+echo ========================================================================
 echo.
 pause
