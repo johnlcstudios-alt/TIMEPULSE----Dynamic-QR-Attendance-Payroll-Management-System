@@ -11,21 +11,27 @@ echo.
 cd /d "%~dp0"
 
 :: Verify PHP is available
-php -v >nul 2>&1
+echo [1/3] Checking PHP...
+where php >nul 2>&1
 if errorlevel 1 (
     echo ERROR: PHP is not installed or not in your PATH.
+    echo       Please install PHP 8.2+ and ensure php.exe is in PATH.
     pause
     exit /b 1
 )
+echo OK: PHP found.
 
-:: Check if MariaDB/MySQL is already running on port 3306
-netstat -an | findstr ":3306" >nul 2>&1
+:: Check if MariaDB/MySQL is already running
+echo [2/3] Checking database...
+tasklist | findstr /i "mysqld.exe" >nul 2>&1
 if errorlevel 1 (
-    echo [*] MariaDB is not running. Starting MariaDB...
+    echo MariaDB is not running. Starting MariaDB...
     if exist "C:\xampp\mysql\bin\mysqld.exe" (
         start "" "C:\xampp\mysql\bin\mysqld.exe" --defaults-file="C:\xampp\mysql\bin\my.ini" --standalone
+    ) else if exist "C:\xampp\mysql_start.bat" (
+        call "C:\xampp\mysql_start.bat"
     ) else (
-        echo WARNING: Could not find C:\xampp\mysql\bin\mysqld.exe
+        echo WARNING: Could not find MariaDB executable.
         echo          Please start MariaDB/MySQL manually, then run start.bat again.
         pause
         exit /b 1
@@ -33,7 +39,7 @@ if errorlevel 1 (
     echo Waiting for MariaDB to start (up to 30 seconds)...
     set /a tries=0
     :waitdb
-    netstat -an | findstr ":3306" >nul 2>&1
+    tasklist | findstr /i "mysqld.exe" >nul 2>&1
     if errorlevel 1 (
         set /a tries=tries+1
         if %tries% geq 30 (
@@ -49,22 +55,24 @@ if errorlevel 1 (
     echo MariaDB is already running.
 )
 
-:: Check if the PHP server is already running on port 8080
-netstat -an | findstr ":8080" >nul 2>&1
+:: Start the PHP web server
+echo [3/3] Starting TIMEPULSE web server...
+start "" "cmd" /c "cd /d ""%~dp0"" && php -S 0.0.0.0:8080 router.php"
 if errorlevel 1 (
-    echo [*] Starting TIMEPULSE web server on port 8080...
-    start "" php -S 0.0.0.0:8080 router.php
-    echo.
-    echo TIMEPULSE is now running!
-    echo   Application: http://localhost:8080/login
-    echo   Kiosk:       http://localhost:8080/kiosk/login
-    echo.
-    echo  Leave this window open to keep the server running.
-    echo  Close this window to stop the server.
-) else (
-    echo TIMEPULSE web server is already running on port 8080.
-    echo   Application: http://localhost:8080/login
-    echo   Kiosk:       http://localhost:8080/kiosk/login
+    echo ERROR: Failed to start PHP web server.
+    pause
+    exit /b 1
 )
 
+echo.
+echo ================================================
+echo   TIMEPULSE is now running!
+echo ================================================
+echo.
+echo   Application: http://localhost:8080/login
+echo   Kiosk:       http://localhost:8080/kiosk/login
+echo.
+echo  Leave this window open to keep the server running.
+echo  Close this window to stop the server.
+echo.
 pause

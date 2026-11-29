@@ -11,18 +11,18 @@ echo.
 cd /d "%~dp0"
 
 :: Verify PHP is available
-echo [1/5] Checking PHP...
-php -v >nul 2>&1
+echo [1/6] Checking PHP...
+where php >nul 2>&1
 if errorlevel 1 (
     echo ERROR: PHP is not installed or not in your PATH.
-    echo       Please install PHP 8.2+ and ensure php.exe is available.
+    echo       Please install PHP 8.2+ and ensure php.exe is in PATH.
     pause
     exit /b 1
 )
 echo OK: PHP found.
 
 :: Verify Composer PHAR is present
-echo [2/5] Checking Composer...
+echo [2/6] Checking Composer...
 if not exist "composer.phar" (
     echo Downloading composer.phar...
     powershell -Command "Invoke-WebRequest -Uri https://getcomposer.org/composer-stable.phar -OutFile composer.phar"
@@ -36,7 +36,7 @@ if errorlevel 1 (
 echo OK: Composer ready.
 
 :: Install PHP dependencies
-echo [3/5] Installing composer dependencies...
+echo [3/6] Installing composer dependencies...
 php composer.phar install --no-interaction --no-progress
 if errorlevel 1 (
     echo ERROR: Composer install failed.
@@ -45,7 +45,7 @@ if errorlevel 1 (
 )
 
 :: Create the database
-echo [4/5] Creating database...
+echo [4/6] Creating database...
 php bin/db.php create
 if errorlevel 1 (
     echo ERROR: Could not create database. Make sure MySQL/MariaDB is running.
@@ -76,9 +76,10 @@ echo ================================================
 echo   SETUP COMPLETE!
 echo ================================================
 echo.
-echo  Next step: Run start.bat to launch the application.
-echo  Then open: http://localhost:8080/login
+echo   Next step: Run start.bat to launch the application.
+echo   Then open:   http://localhost:8080/login
+echo   Kiosk:       http://localhost:8080/kiosk/login
 echo.
-echo  Demo accounts are listed in README.md (and on the login screen).
+echo   Demo accounts are listed in README.md (and on the login screen).
 echo.
 pause
