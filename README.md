@@ -105,6 +105,67 @@ http://localhost/TIMEPULSE----Dynamic-QR-Attendance-Payroll-Management-System/pu
 
 The bundled `public/.htaccess` routes all requests through `public/index.php`. For production, point the VirtualHost `DocumentRoot` at `public/`.
 
+### How to start the system (without using `start.bat`)
+
+If you prefer to start the system manually instead of using `start.bat`, follow these steps:
+
+#### Step 1: Start MariaDB/MySQL
+
+If MariaDB is not already running, start it:
+
+**Windows (XAMPP):**
+```cmd
+"C:\xampp\mysql\bin\mysqld.exe" --defaults-file="C:\xampp\mysql\bin\my.ini" --standalone
+```
+Or use the XAMPP Control Panel to start MySQL.
+
+**macOS / Linux:**
+```bash
+# Using system service
+sudo service mysql start
+# or
+sudo systemctl start mysql
+# or
+sudo systemctl start mariadb
+```
+
+Verify it's running:
+```bash
+mysql -u root -p -e "SELECT 1;"
+```
+
+#### Step 2: Start the PHP web server
+
+From the project root directory:
+
+```bash
+cd /path/to/TIMEPULSE----Dynamic-QR-Attendance-Payroll-Management-System
+php -S 0.0.0.0:8080 router.php
+```
+
+This starts the PHP built-in web server on port 8080. Keep this terminal window open — closing it stops the server.
+
+#### Step 3: Open the application
+
+Open your browser and go to:
+
+```
+http://localhost:8080/login
+```
+
+#### Step 4: Log in
+
+Use any of the demo accounts listed in the Demo accounts section below. For example:
+
+- **Platform admin:** `admin@timepulse.local` / `Admin@12345`
+- **Org A owner:** `owner@northgate.test` / `Owner@12345`
+
+#### To stop the system
+
+Press `Ctrl+C` in the terminal window where PHP is running. To stop MariaDB, use your system's service manager or the XAMPP Control Panel.
+
+---
+
 ### 6. Run the automated test suite
 
 ```bash
