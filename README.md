@@ -105,6 +105,32 @@ http://localhost/TIMEPULSE----Dynamic-QR-Attendance-Payroll-Management-System/pu
 
 The bundled `public/.htaccess` routes all requests through `public/index.php`. For production, point the VirtualHost `DocumentRoot` at `public/`.
 
+### How to start the system (using `start.bat`)
+
+The easiest way to start TIMEPULSE on Windows is using the included `start.bat` script. It handles everything automatically:
+
+1. **Double-click `start.bat`** in the project root folder (or run it from Command Prompt / PowerShell).
+
+2. **What `start.bat` does automatically:**
+   - Verifies PHP is installed and available in PATH
+   - Starts MariaDB/MySQL if it's not already running
+   - Waits for MariaDB to be ready (up to 30 seconds)
+   - Starts the PHP web server on port 8080
+   - Prints all login credentials and URLs
+
+3. **Open your browser and go to:**
+   ```
+   http://localhost:8080/login
+   ```
+
+4. **Log in** using any of the demo accounts listed below.
+
+5. **Keep the `start.bat` window open** — closing it stops the PHP server.
+
+> **Tip:** All demo accounts, kiosk device credentials, and quick-start steps are printed directly in the `start.bat` window when it runs, so you don't need to keep the README open.
+
+---
+
 ### How to start the system (without using `start.bat`)
 
 If you prefer to start the system manually instead of using `start.bat`, follow these steps:
